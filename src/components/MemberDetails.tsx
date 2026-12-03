@@ -60,12 +60,24 @@ export default function MemberDetails ({
                                         style={styles.bodyTableListItems}
                                     >
                                         <Text>{item.name}</Text>
-                                        <Text>{item.price}</Text>
+                                        <Text>
+                                            {Number(item.price) > 0
+                                                ? (Number(item.price) / item.paidFor.length).toFixed(0)
+                                                : "0"
+                                            }
+                                        </Text>
                                     </View>
                                 ))}
                             </ScrollView>
                         </View>
-
+                        <View style={styles.footer}>
+                            <Text>
+                                Paid: {member?.paid}
+                            </Text>
+                            <Text>
+                                Spent: {member?.spent}
+                            </Text>
+                        </View>
                     </View>
                 </View>
             </View>

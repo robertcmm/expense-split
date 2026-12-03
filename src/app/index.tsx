@@ -2,9 +2,16 @@ import { Text, View, StyleSheet, TextInput, Button, Modal, ScrollView, Pressable
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { useState } from "react";
 import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeable";
+import Svg, { Path } from "react-native-svg";
 
 import AddItemModal, { type ItemDraft } from "../components/AddItemModal";
+import MembersModal from "../components/MembersModal"
 import ExpenseTotals from "../components/ExpenseTotals";
+
+import MembersIcon from "../../assets/icons/members.svg";
+
+
+import { Member} from "../models/model";
 
 type Item = {
   id: number;
@@ -21,8 +28,6 @@ export default function App() {
   const [popupVisible, setPopupVisible] = useState(false);
   const [membersModalVisible, setMembersModalVisible] = useState(false);
 
-  const [newMemberName, setNewMemberName] = useState("");
-  const [newMemberSpent, setNewMemberSpent] = useState("");
   const [itemName, setItemName] = useState("");
   const [price, setPrice] = useState("");
   const [editingItem, setEditingItem] = useState<Item | null>(null);
@@ -136,16 +141,16 @@ export default function App() {
     
   };
 
-  const addMember = () => {
-    const name = newMemberName.trim();
+  const addMember = (rawName: string, spent: string) => {
+    const name = rawName.trim();
     if (!name) return;
 
     setMembers((currentMembers) => [
       ...currentMembers,
-      { id: currentMembers.length, name, spent: newMemberSpent || "0", paid: "0" },
+      { id: currentMembers.length, name, spent: spent || "0", paid: "0" },
     ]);
-    setNewMemberName("");
-    setNewMemberSpent("");
+    // setNewMemberName("");
+    // setNewMemberSpent("");
   };
 
   const computeItemTotal = () => {
@@ -168,68 +173,36 @@ export default function App() {
         {/* Header */}
         <View style={styles.HeaderSection}>
           <Text style={styles.titleHeader}>Expense Splitter</Text>
-          <Button title="Members" onPress={() => setMembersModalVisible(true)} />
+          <Pressable
+            onPress={() => setMembersModalVisible(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Members"
+            hitSlop={8}
+          >
+            {/* <Text style={styles.membersButton} onPress={() => setMembersModalVisible(true)}>
+              Members
+            </Text> */}
+            {/* <Svg width={28} height={28} viewBox="0 0 24 24">
+              <Path
+                d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"
+                fill="none"
+                stroke="#eae2b7"
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </Svg> */}
+            <MembersIcon width={28} height={28} style={styles.membersIcon} />
+          </Pressable>
         </View>
-        <Modal
+        <MembersModal
           visible={membersModalVisible}
-          transparent
-          animationType="fade"
-          onRequestClose={() => setMembersModalVisible(false)}
-        >
-          <View style={styles.backdrop}>
-            <View style={[styles.popup, styles.membersPopup]}>
-              <Text>Group Members</Text>
-              <ScrollView
-                style={styles.memberList}
-                keyboardShouldPersistTaps="handled"
-              >
-                <View style={styles.tableHeader}>
-                  <Text>Name</Text>
-                  <Text>Spent</Text>
-                </View>
-                {/* {members.length === 0 ? (
-                  <View style={styles.memberRow}>
-                    <Text style={styles.placeholderText}>you</Text>
-                    <Text style={styles.placeholderText}>spent how much?</Text> 
-                  </View>
-                ) : ( */}
-                  {members.map((member) => (
-                    <View key={member.id} style={styles.memberRow}>
-                      <Text>{member.name}</Text>
-                      <Text>{member.spent}</Text>
-                    </View>
-                  ))}
-
-                  <View style={styles.phantomRow}>
-                    <TextInput
-                      value={newMemberName}
-                      onChangeText={setNewMemberName}
-                      onSubmitEditing={addMember}
-                      returnKeyType="done"
-                      placeholder="who"
-                      style={styles.phantomInput}
-                    />
-                    <TextInput
-                      value={newMemberSpent}
-                      onChangeText={(text) => {
-                          const numericText = text
-                            .replace(/[^0-9.]/g, "")
-                            .replace(/(\..*)\./g, "$1");
-                          setNewMemberSpent(numericText);
-                        }}
-                      onSubmitEditing={addMember}
-                      returnKeyType="done"
-                      placeholder="spent what?"
-                      style={[styles.phantomInput, styles.price]}
-                    />
-                  </View>
-                  
-                {/* )} */}
-              </ScrollView>
-              <Button title="Close" onPress={() => setMembersModalVisible(false)} />
-            </View>
-          </View>
-        </Modal>
+          members={members}
+          items={items}
+          onClose={() => {setMembersModalVisible(false)}}
+          onSave={addMember}
+          computeBalance={computeMemberExpenses}
+        />
         <View style={styles.middleSection}>
           {/* <View style={styles.itemList}> */}
           <ScrollView
@@ -388,7 +361,9 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "space-between",
     padding: 16,
-    backgroundColor: "#003049"
+    backgroundColor: "#003049",
+    maxHeight: 700,
+    maxWidth: 500,
   },
   input: {
     borderWidth: 1,
@@ -550,4 +525,11 @@ const styles = StyleSheet.create({
     backgroundColor: "#c0392b",
     paddingHorizontal: 20,
   },
+  membersButton: {
+    color: "#f77f00",
+    fontWeight: "bold",
+  },
+  membersIcon: {
+    paddingHorizontal: 10,
+  }
 });

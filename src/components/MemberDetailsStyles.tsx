@@ -62,4 +62,8 @@ export const styles = StyleSheet.create ({
         borderTopWidth: 1,
         borderTopColor: "#003049"
     },
+    footer: {
+        flexDirection: "row",
+        justifyContent: "space-between"
+    }
 });
